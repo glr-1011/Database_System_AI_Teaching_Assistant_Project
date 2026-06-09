@@ -1,0 +1,94 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+venv/
+venv313/
+venv_stable/
+venv_new/
+learning_app_env/
+ENV/
+env/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.trae/
+
+# Model cache (large files)
+model_cache/
+models/
+chroma_db/
+memory_db/
+unified_db/
+vector_db/
+
+# Binary database files
+*.pkl
+*.index
+*.faiss
+*.db
+*.exc
+*.adj
+*.adv
+*.pickle
+*.joblib
+*.pt
+*.bin
+
+# Backup files - CRITICAL: contains sensitive .env
+pycharmmiscproject_backup/
+*_backup*/
+*.bak
+
+# Academic reports (large/video files)
+开题/
+中期/
+结题/
+
+# Logs
+*.log
+logs/
+
+# Environment - CRITICAL: contains real API keys
+.env
+.env.local
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large archives
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# Test results and temp
+test_results.json
+offline_qa_test_results.json
+*.tmp
+*.temp
+.cache/
+
+# Pytest
+.pytest_cache/
+
+# JSON data (large)
+knowledge_graph.json
+*.json
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Frontend archive
+frontend.zip
