@@ -1,0 +1,23 @@
+# 修复版本的requirements.txt (兼容Python 3.7)
+# 注意: 使用旧版本包可能会影响功能
+
+fastapi>=0.95.0,<0.104.0
+uvicorn[standard]>=0.20.0,<0.24.0
+requests>=2.28.0,<2.31.0
+python-dotenv>=0.19.0,<1.0.0
+mysql-connector-python>=8.0.0,<8.2.0
+tencentcloud-sdk-python>=3.0.0
+pydantic>=1.10.0,<2.0.0
+
+# 使用旧版本ChromaDB (兼容Python 3.7)
+chromadb>=0.3.0,<0.4.0
+
+# 使用旧版本sentence-transformers
+sentence-transformers>=2.0.0,<2.3.0
+
+# spaCy 2.x版本 (兼容Python 3.7)
+spacy>=2.3.0,<3.0.0
+
+# 其他依赖
+pdfplumber>=0.7.0,<0.10.0
+numpy>=1.20.0,<1.24.0

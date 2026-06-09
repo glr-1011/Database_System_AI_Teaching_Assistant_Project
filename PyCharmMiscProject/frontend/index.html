@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据库课程AI助教系统</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/extended.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>🎓 AI助教</h1>
+                <p>数据库课程</p>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-page="chat">
+                    <span>智能问答</span>
+                </button>
+                <button class="nav-item" data-page="practice">
+                    <span>题目练习</span>
+                </button>
+                <button class="nav-item" data-page="sql-editor">
+                    <span>SQL编写</span>
+                </button>
+                <button class="nav-item" data-page="favorites">
+                    <span>我的收藏</span>
+                </button>
+                <button class="nav-item" data-page="recommend">
+                    <span>学习推荐</span>
+                </button>
+                <button class="nav-item" data-page="courseware">
+                    <span>课件查看</span>
+                </button>
+                <button class="nav-item" data-page="knowledge-graph">
+                    <span>知识图谱</span>
+                </button>
+                <button class="nav-item" data-page="history">
+                    <span>历史记录</span>
+                </button>
+            </nav>
+
+            <div class="connection-status" id="connectionStatus">
+                <div class="status-indicator">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span class="status-text" id="statusText">检查中...</span>
+                </div>
+            </div>
+
+            <!-- 模式指示 -->
+            <div class="mode-indicator">
+                <span class="mode-icon">🌐</span>
+                <span class="mode-text">在线模式</span>
+            </div>
+
+            <div class="sidebar-footer">
+                <!-- 未登录状态 -->
+                <div class="auth-section" id="authSection">
+                    <button class="auth-btn login-btn" id="showLoginBtn">
+                        <span>登录</span>
+                    </button>
+                    <button class="auth-btn register-btn" id="showRegisterBtn">
+                        <span>注册</span>
+                    </button>
+                </div>
+                
+                <div class="student-info" id="studentInfo" style="display: none;">
+                    <div class="student-avatar">👤</div>
+                    <div class="student-details">
+                        <div class="student-name" id="studentName">学生姓名</div>
+                        <div class="student-id-display" id="studentIdDisplay">student_001</div>
+                    </div>
+                    <button class="logout-btn" id="logoutBtn" title="退出登录">
+                        <span>退出</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 智能问答页面 -->
+            <div class="page active" id="chat-page">
+                <div class="page-header">
+                    <h2>智能问答</h2>
+                    <p>向AI助教提问数据库相关问题</p>
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="welcome-message">
+                            <div class="welcome-icon">🤖</div>
+                            <h3>你好！我是数据库课程AI助教</h3>
+                            <p>我可以帮你解答关于数据库的各种问题，包括：</p>
+                            <ul>
+                                <li>数据库基础概念（范式、关系模型等）</li>
+                                <li>SQL语句编写与优化</li>
+                                <li>事务处理与并发控制</li>
+                                <li>索引设计与性能优化</li>
+                            </ul>
+                            <p>请在下方输入你的问题开始提问吧！</p>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-container">
+                        <div class="input-wrapper">
+                            <textarea 
+                                id="questionInput" 
+                                placeholder="输入你的问题，例如：什么是数据库的第三范式？"
+                                rows="1"
+                            ></textarea>
+                            <button id="sendBtn" class="send-btn">
+                                <span class="send-icon">↑</span>
+                            </button>
+                        </div>
+                        <div class="input-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="streamMode" checked>
+                                <span>流式响应</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 题目练习页面 -->
+            <div class="page" id="practice-page">
+                <div class="page-header">
+                    <h2>题目练习</h2>
+                    <p>输入题目进行练习，系统将自动识别类型和所属章节</p>
+                </div>
+                <div class="practice-container">
+                    <div class="practice-filters">
+                        <textarea 
+                            id="practiceQuestionInput" 
+                            class="question-input"
+                            placeholder="在此输入题目内容，例如：什么是数据库的第三范式？或者输入SQL查询题目..."
+                            rows="3"
+                        ></textarea>
+                        <button id="analyzeQuestion" class="btn-primary">分析并练习</button>
+                    </div>
+                    
+                    <div id="questionList" class="question-list">
+                        <!-- 题目卡片将动态生成 -->
+                    </div>
+                    
+                    <!-- 题目详情弹窗 -->
+                    <div id="questionModal" class="modal">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h3 id="modalTitle">题目详情</h3>
+                                <button class="modal-close">&times;</button>
+                            </div>
+                            <div class="modal-body" id="modalBody">
+                                <!-- 动态内容 -->
+                            </div>
+                            <div class="modal-footer">
+                                <button id="submitAnswer" class="btn-primary">提交答案</button>
+                                <button id="favoriteQuestion" class="btn-secondary">⭐ 收藏</button>
+                                <button class="btn-secondary modal-close">关闭</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SQL编写页面 -->
+            <div class="page" id="sql-editor-page">
+                <div class="page-header">
+                    <h2>SQL编写练习</h2>
+                    <p>选择题目，编写SQL语句并获取评估反馈</p>
+                </div>
+                <div class="sql-editor-container">
+                    <div class="sql-editor-layout">
+                        <div class="sql-problem-panel">
+                            <h3>题目选择</h3>
+                            <div id="sqlProblemDesc" class="sql-problem-desc">
+                                <p>请从下方选择一道练习题</p>
+                            </div>
+                            <div class="sql-problem-actions">
+                                <select id="exerciseSelect" class="filter-select">
+                                    <option value="">请选择练习题...</option>
+                                </select>
+                            </div>
+                            <div id="tableStructure" class="table-structure" style="display: none;">
+                                <h4>相关表结构</h4>
+                                <div id="tableFields" class="table-fields"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="sql-editor-panel">
+                            <div class="editor-header">
+                                <h3>SQL编辑器</h3>
+                                <div class="editor-actions">
+                                    <button id="evaluateSQL" class="btn-primary">评估</button>
+                                    <button id="clearSQL" class="btn-secondary">清空</button>
+                                </div>
+                            </div>
+                            <textarea id="sqlEditor" class="sql-editor" placeholder="-- 在此输入SQL语句
+-- 请根据题目要求编写SQL查询
+SELECT ..."></textarea>
+                        </div>
+                        
+                        <div class="sql-result-panel">
+                            <h3>评估结果</h3>
+                            <div id="sqlResult" class="sql-result">
+                                <div class="empty-state">
+                                    <span class="empty-icon">📝</span>
+                                    <p>选择题目后编写SQL，点击"评估"获取反馈</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 我的收藏页面 -->
+            <div class="page" id="favorites-page">
+                <div class="page-header">
+                    <h2>我的收藏</h2>
+                    <p>查看收藏的问答、题目和SQL练习</p>
+                </div>
+                <div class="favorites-container">
+                    <div id="favoriteList" class="favorites-list">
+                        <div class="empty-state">
+                            <span class="empty-icon">⭐</span>
+                            <p>暂无收藏</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 学习推荐页面 -->
+            <div class="page" id="recommend-page">
+                <div class="page-header">
+                    <h2>学习推荐</h2>
+                    <p>基于你的学习情况的个性化推荐</p>
+                </div>
+                <div class="recommend-container">
+                    <div class="recommend-summary">
+                        <div class="summary-card">
+                            <div class="summary-content">
+                                <div class="summary-label">学习进度</div>
+                                <div class="summary-value" id="learningProgress">0%</div>
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-content">
+                                <div class="summary-label">当前章节</div>
+                                <div class="summary-value" id="currentChapter">第1章</div>
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-content">
+                                <div class="summary-label">掌握程度</div>
+                                <div class="summary-value" id="masteryLevel">初级</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="recommend-sections">
+                        <div class="recommend-section">
+                            <h3>推荐学习内容</h3>
+                            <div id="recommendedTopics" class="recommend-list">
+                                <div class="recommend-item">
+                                    <div class="recommend-title">数据库规范化理论</div>
+                                    <div class="recommend-desc">根据你的学习进度，建议学习第三范式和BCNF</div>
+                                    <div class="recommend-actions">
+                                        <button class="btn-small" onclick="askAboutTopic('规范化理论')">了解更多</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="recommend-section">
+                            <h3>推荐练习题目</h3>
+                            <div id="recommendedQuestions" class="recommend-list">
+                                <div class="recommend-item">
+                                    <div class="recommend-title">SQL JOIN查询练习</div>
+                                    <div class="recommend-desc">巩固多表连接查询的知识点</div>
+                                    <div class="recommend-actions">
+                                        <button class="btn-small" onclick="switchPage('practice')">开始练习</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="recommend-section">
+                            <h3>学习建议</h3>
+                            <div id="learningAdvice" class="advice-list">
+                                <div class="advice-item">
+                                    <span class="advice-text">你在SQL基础查询方面表现优秀，继续保持！</span>
+                                </div>
+                                <div class="advice-item">
+                                    <span class="advice-text">建议加强事务和并发控制的学习</span>
+                                </div>
+                                <div class="advice-item">
+                                    <span class="advice-text">多做SQL优化相关的练习题</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 历史记录页面 -->
+            <div class="page" id="history-page">
+                <div class="page-header">
+                    <h2>历史记录</h2>
+                    <p>查看你的提问历史</p>
+                </div>
+                <div class="history-container">
+                    <div class="history-filters">
+                        <input type="text" id="historySearch" placeholder="搜索问题...">
+                        <button id="refreshHistory" class="btn-secondary">刷新</button>
+                        <button id="deleteAllHistory" class="btn-danger">删除所有</button>
+                    </div>
+                    <div id="historyList" class="history-list">
+                        <div class="empty-state">
+                            <span class="empty-icon">📭</span>
+                            <p>暂无历史记录</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- 课件查看页面 -->
+            <div class="page" id="courseware-page">
+                <div class="page-header courseware-page-header">
+                    <div class="header-content">
+                        <h2>课件查看</h2>
+                        <p id="currentCoursewareTitle" class="current-courseware-title">请选择课件查看</p>
+                    </div>
+                    <button class="btn-small download-btn-top" id="downloadCourseware" style="display: none;">⬇️ 下载</button>
+                </div>
+                <div class="courseware-container">
+                    <div class="courseware-list" id="coursewareList">
+                        <!-- 课件列表将通过JavaScript动态生成 -->
+                    </div>
+                    <div class="courseware-viewer" id="coursewareViewer" style="display: none;">
+                        <div class="viewer-content">
+                            <div id="pdfContainer"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 知识图谱页面 -->
+            <div class="page" id="knowledge-graph-page">
+                <div class="page-header">
+                    <h2>知识图谱</h2>
+                    <p>数据库课程知识体系</p>
+                </div>
+                <div class="knowledge-graph-container">
+                    <div id="graphContainer"></div>
+                </div>
+            </div>
+
+
+        </main>
+    </div>
+
+    <!-- 登录模态框 -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content auth-modal">
+            <div class="modal-header">
+                <h3>登录</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="loginStudentId">学生ID</label>
+                        <input type="text" id="loginStudentId" placeholder="请输入学生ID" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">密码</label>
+                        <input type="password" id="loginPassword" placeholder="请输入密码" required>
+                    </div>
+                    <button type="submit" class="btn-primary btn-block">登录</button>
+                </form>
+                <div class="auth-footer">
+                    <p>还没有账号？<a href="#" id="switchToRegister">立即注册</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 注册模态框 -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content auth-modal">
+            <div class="modal-header">
+                <h3>注册</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="registerForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="registerStudentId">学生ID</label>
+                        <input type="text" id="registerStudentId" placeholder="请输入学生ID" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerName">姓名</label>
+                        <input type="text" id="registerName" placeholder="请输入姓名" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">邮箱（可选）</label>
+                        <input type="email" id="registerEmail" placeholder="请输入邮箱">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">密码</label>
+                        <input type="password" id="registerPassword" placeholder="请输入密码" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPasswordConfirm">确认密码</label>
+                        <input type="password" id="registerPasswordConfirm" placeholder="请再次输入密码" required>
+                    </div>
+                    <button type="submit" class="btn-primary btn-block">注册</button>
+                </form>
+                <div class="auth-footer">
+                    <p>已有账号？<a href="#" id="switchToLogin">立即登录</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="pdfjs/pdf.min.mjs" type="module"></script>
+    <script src="js/app.js"></script>
+    <script src="js/extended.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/knowledge_graph.js"></script>
+</body>
+</html>

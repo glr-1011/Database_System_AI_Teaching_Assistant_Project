@@ -60,6 +60,7 @@ logs/
 
 # Environment - CRITICAL: contains real API keys
 .env
+**/.env
 .env.local
 .env.*
 
@@ -92,3 +93,5 @@ knowledge_graph.json
 
 # Frontend archive
 frontend.zip
+# 嵌套的备份和环境
+**/frontend_backup/

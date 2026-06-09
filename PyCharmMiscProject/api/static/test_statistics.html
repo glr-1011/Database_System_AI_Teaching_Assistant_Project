@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>统计功能测试页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .test-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .test-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .test-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .test-button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+        }
+
+        .result.success {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+
+        .result pre {
+            background: white;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .timestamp {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 统计功能测试页面</h1>
+
+        <div class="test-section">
+            <h2>🔗 连接测试</h2>
+            <button class="test-button" onclick="testHealth()">健康检查</button>
+            <button class="test-button" onclick="testApiInfo()">API信息</button>
+            <div id="connection-result" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>📈 统计信息测试</h2>
+            <button class="test-button" onclick="testStatistics()">获取基本统计</button>
+            <button class="test-button" onclick="testStatisticsDetails()">获取统计详情</button>
+            <div id="statistics-result" class="result"></div>
+            <div id="statistics-display" class="stats-grid"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>🔄 自动化测试</h2>
+            <button class="test-button" onclick="runAllTests()">运行所有测试</button>
+            <div id="auto-test-result" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>📋 测试日志</h2>
+            <div id="test-log" class="result">
+                <pre id="log-content">等待测试...</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000';
+        const testLog = [];
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] [${type.toUpperCase()}] ${message}`;
+            testLog.push(logEntry);
+            document.getElementById('log-content').textContent = testLog.join('\n');
+        }
+
+        function showResult(elementId, message, isSuccess = true, data = null) {
+            const element = document.getElementById(elementId);
+            element.className = `result ${isSuccess ? 'success' : 'error'}`;
+            let html = `<strong>${isSuccess ? '✅' : '❌'} ${message}</strong>`;
+            if (data) {
+                html += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            }
+            html += `<div class="timestamp">${new Date().toLocaleString()}</div>`;
+            element.innerHTML = html;
+        }
+
+        async function testHealth() {
+            log('开始健康检查测试...');
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/health`);
+                const data = await response.json();
+                if (response.ok) {
+                    log('健康检查成功', 'success');
+                    showResult('connection-result', '健康检查成功', true, data);
+                } else {
+                    log(`健康检查失败: ${response.status}`, 'error');
+                    showResult('connection-result', `健康检查失败: ${response.status}`, false);
+                }
+            } catch (error) {
+                log(`健康检查错误: ${error.message}`, 'error');
+                showResult('connection-result', `连接错误: ${error.message}`, false);
+            }
+        }
+
+        async function testApiInfo() {
+            log('开始API信息测试...');
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/info`);
+                const data = await response.json();
+                if (response.ok) {
+                    log('API信息获取成功', 'success');
+                    showResult('connection-result', 'API信息获取成功', true, data);
+                } else {
+                    log(`API信息获取失败: ${response.status}`, 'error');
+                    showResult('connection-result', `API信息获取失败: ${response.status}`, false);
+                }
+            } catch (error) {
+                log(`API信息获取错误: ${error.message}`, 'error');
+                showResult('connection-result', `连接错误: ${error.message}`, false);
+            }
+        }
+
+        async function testStatistics() {
+            log('开始基本统计信息测试...');
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/stats`);
+                const data = await response.json();
+                if (response.ok) {
+                    log('基本统计信息获取成功', 'success');
+                    showResult('statistics-result', '基本统计信息获取成功', true, data);
+                    displayStatistics(data);
+                } else {
+                    log(`基本统计信息获取失败: ${response.status}`, 'error');
+                    showResult('statistics-result', `获取失败: ${response.status}`, false);
+                }
+            } catch (error) {
+                log(`基本统计信息获取错误: ${error.message}`, 'error');
+                showResult('statistics-result', `连接错误: ${error.message}`, false);
+            }
+        }
+
+        async function testStatisticsDetails() {
+            log('开始统计详情测试...');
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/stats/details`);
+                const data = await response.json();
+                if (response.ok) {
+                    log('统计详情获取成功', 'success');
+                    showResult('statistics-result', '统计详情获取成功', true, data);
+                } else {
+                    log(`统计详情获取失败: ${response.status}`, 'error');
+                    showResult('statistics-result', `获取失败: ${response.status}`, false);
+                }
+            } catch (error) {
+                log(`统计详情获取错误: ${error.message}`, 'error');
+                showResult('statistics-result', `连接错误: ${error.message}`, false);
+            }
+        }
+
+        function displayStatistics(data) {
+            const display = document.getElementById('statistics-display');
+            display.innerHTML = `
+                <div class="stat-card">
+                    <h3>${data.total_questions}</h3>
+                    <p>总问题数</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${data.total_students}</h3>
+                    <p>总学生数</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${data.total_documents}</h3>
+                    <p>总文档数</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${data.total_chunks}</h3>
+                    <p>总文本块数</p>
+                </div>
+            `;
+        }
+
+        async function runAllTests() {
+            log('开始运行所有测试...');
+            const resultElement = document.getElementById('auto-test-result');
+            resultElement.innerHTML = '<span class="loading"></span>测试进行中...';
+            
+            const tests = [
+                { name: '健康检查', fn: testHealth },
+                { name: 'API信息', fn: testApiInfo },
+                { name: '基本统计', fn: testStatistics },
+                { name: '统计详情', fn: testStatisticsDetails }
+            ];
+
+            let passed = 0;
+            let failed = 0;
+
+            for (const test of tests) {
+                log(`执行测试: ${test.name}`);
+                await test.fn();
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+
+            log('所有测试完成');
+            resultElement.innerHTML = `<strong>✅ 所有测试已完成</strong><div class="timestamp">${new Date().toLocaleString()}</div>`;
+        }
+
+        // 页面加载时自动运行健康检查
+        window.onload = function() {
+            log('页面加载完成，准备测试');
+            setTimeout(testHealth, 1000);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API接口测试页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .api-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .api-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .result.success {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+
+        .result pre {
+            background: white;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+            margin-top: 10px;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .nav-tabs {
+            display: flex;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 20px;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            color: #666;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .nav-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 API接口测试页面</h1>
+        
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('students')">👤 学生接口</button>
+            <button class="nav-tab" onclick="showTab('questions')">💬 问题接口</button>
+            <button class="nav-tab" onclick="showTab('stats')">📊 统计接口</button>
+            <button class="nav-tab" onclick="showTab('knowledge')">🧠 知识图谱</button>
+            <button class="nav-tab" onclick="showTab('health')">🏥 健康检查</button>
+        </div>
+
+        <!-- 学生接口 -->
+        <div id="students" class="tab-content active">
+            <div class="grid-2">
+                <div class="api-section">
+                    <h2>创建学生 (POST /api/students)</h2>
+                    <div class="form-group">
+                        <label>学号</label>
+                        <input type="text" id="createStudentId" placeholder="2021001">
+                    </div>
+                    <div class="form-group">
+                        <label>姓名</label>
+                        <input type="text" id="createStudentName" placeholder="张三">
+                    </div>
+                    <div class="form-group">
+                        <label>邮箱 (可选)</label>
+                        <input type="email" id="createStudentEmail" placeholder="student@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>班级 (可选)</label>
+                        <input type="text" id="createStudentClass" placeholder="计科2101">
+                    </div>
+                    <button class="btn" onclick="createStudent()">创建学生</button>
+                    <div id="createStudentResult" class="result" style="display:none;"></div>
+                </div>
+
+                <div class="api-section">
+                    <h2>获取学生信息 (GET /api/students/{student_id})</h2>
+                    <div class="form-group">
+                        <label>学号</label>
+                        <input type="text" id="getStudentId" placeholder="2021001">
+                    </div>
+                    <button class="btn" onclick="getStudent()">查询学生</button>
+                    <div id="getStudentResult" class="result" style="display:none;"></div>
+                </div>
+
+                <div class="api-section">
+                    <h2>更新学生信息 (PUT /api/students/{student_id})</h2>
+                    <div class="form-group">
+                        <label>学号</label>
+                        <input type="text" id="updateStudentId" placeholder="2021001">
+                    </div>
+                    <div class="form-group">
+                        <label>姓名</label>
+                        <input type="text" id="updateStudentName" placeholder="张三">
+                    </div>
+                    <div class="form-group">
+                        <label>邮箱</label>
+                        <input type="email" id="updateStudentEmail" placeholder="student@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>班级</label>
+                        <input type="text" id="updateStudentClass" placeholder="计科2101">
+                    </div>
+                    <div class="form-group">
+                        <label>技能水平</label>
+                        <select id="updateStudentSkill">
+                            <option value="">-- 选择 --</option>
+                            <option value="beginner">初级</option>
+                            <option value="intermediate">中级</option>
+                            <option value="advanced">高级</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>当前章节</label>
+                        <input type="number" id="updateStudentChapter" placeholder="1" min="1">
+                    </div>
+                    <button class="btn" onclick="updateStudent()">更新学生</button>
+                    <div id="updateStudentResult" class="result" style="display:none;"></div>
+                </div>
+
+                <div class="api-section">
+                    <h2>删除学生 (DELETE /api/students/{student_id})</h2>
+                    <div class="form-group">
+                        <label>学号</label>
+                        <input type="text" id="deleteStudentId" placeholder="2021001">
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteStudent()">删除学生</button>
+                    <div id="deleteStudentResult" class="result" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 问题接口 -->
+        <div id="questions" class="tab-content">
+            <div class="grid-2">
+                <div class="api-section">
+                    <h2>提交问题 (POST /api/question)</h2>
+                    <div class="form-group">
+                        <label>学号</label>
+                        <input type="text" id="questionStudentId" placeholder="2021001">
+                    </div>
+                    <div class="form-group">
+                        <label>问题内容</label>
+                        <textarea id="questionText" placeholder="什么是数据库的三范式？"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>会话ID (可选)</label>
+                        <input type="text" id="questionSessionId" placeholder="session_xxx">
+                    </div>
+                    <button class="btn" onclick="submitQuestion()">提交问题</button>
+                    <div id="submitQuestionResult" class="result" style="display:none;"></div>
+                </div>
+
+                <div class="api-section">
+                    <h2>流式提问 (POST /api/question/stream)</h2>
+                    <div class="form-group">
+                        <label>学号</label>
+                        <input type="text" id="streamStudentId" placeholder="2021001">
+                    </div>
+                    <div class="form-group">
+                        <label>问题内容</label>
+                        <textarea id="streamQuestionText" placeholder="什么是数据库的三范式？"></textarea>
+                    </div>
+                    <button class="btn" onclick="submitStreamQuestion()">流式提问</button>
+                    <div id="streamQuestionResult" class="result" style="display:none;"></div>
+                </div>
+
+                <div class="api-section">
+                    <h2>获取问题列表 (GET /api/questions)</h2>
+                    <div class="form-group">
+                        <label>学号</label>
+                        <input type="text" id="listQuestionsStudentId" placeholder="2021001">
+                    </div>
+                    <div class="form-group">
+                        <label>搜索关键词 (可选)</label>
+                        <input type="text" id="listQuestionsKeyword" placeholder="数据库">
+                    </div>
+                    <button class="btn" onclick="listQuestions()">获取问题列表</button>
+                    <div id="listQuestionsResult" class="result" style="display:none;"></div>
+                </div>
+
+                <div class="api-section">
+                    <h2>删除问题 (DELETE /api/questions/{question_id})</h2>
+                    <div class="form-group">
+                        <label>问题ID</label>
+                        <input type="text" id="deleteQuestionId" placeholder="1">
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteQuestion()">删除问题</button>
+                    <div id="deleteQuestionResult" class="result" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 统计接口 -->
+        <div id="stats" class="tab-content">
+            <div class="grid-2">
+                <div class="api-section">
+                    <h2>获取学生统计 (GET /api/stats/student/{student_id})</h2>
+                    <div class="form-group">
+                        <label>学号</label>
+                        <input type="text" id="statsStudentId" placeholder="2021001">
+                    </div>
+                    <button class="btn" onclick="getStudentStats()">获取统计</button>
+                    <div id="studentStatsResult" class="result" style="display:none;"></div>
+                </div>
+
+                <div class="api-section">
+                    <h2>获取全局统计 (GET /api/stats/global)</h2>
+                    <button class="btn" onclick="getGlobalStats()">获取全局统计</button>
+                    <div id="globalStatsResult" class="result" style="display:none;"></div>
+                </div>
+
+                <div class="api-section">
+                    <h2>获取热门问题 (GET /api/stats/popular-questions)</h2>
+                    <div class="form-group">
+                        <label>数量限制</label>
+                        <input type="number" id="popularQuestionsLimit" value="10" min="1" max="100">
+                    </div>
+                    <button class="btn" onclick="getPopularQuestions()">获取热门问题</button>
+                    <div id="popularQuestionsResult" class="result" style="display:none;"></div>
+                </div>
+
+                <div class="api-section">
+                    <h2>获取知识点统计 (GET /api/stats/knowledge-points)</h2>
+                    <button class="btn" onclick="getKnowledgePoints()">获取知识点统计</button>
+                    <div id="knowledgePointsResult" class="result" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 知识图谱接口 -->
+        <div id="knowledge" class="tab-content">
+            <div class="grid-2">
+                <div class="api-section">
+                    <h2>获取知识图谱 (GET /api/knowledge/graph)</h2>
+                    <button class="btn" onclick="getKnowledgeGraph()">获取知识图谱</button>
+                    <div id="knowledgeGraphResult" class="result" style="display:none;"></div>
+                </div>
+
+                <div class="api-section">
+                    <h2>搜索知识节点 (GET /api/knowledge/search)</h2>
+                    <div class="form-group">
+                        <label>搜索关键词</label>
+                        <input type="text" id="knowledgeSearchKeyword" placeholder="数据库">
+                    </div>
+                    <button class="btn" onclick="searchKnowledge()">搜索</button>
+                    <div id="knowledgeSearchResult" class="result" style="display:none;"></div>
+                </div>
+
+                <div class="api-section">
+                    <h2>获取知识节点详情 (GET /api/knowledge/node/{node_id})</h2>
+                    <div class="form-group">
+                        <label>节点ID</label>
+                        <input type="text" id="knowledgeNodeId" placeholder="node_xxx">
+                    </div>
+                    <button class="btn" onclick="getKnowledgeNode()">获取节点</button>
+                    <div id="knowledgeNodeResult" class="result" style="display:none;"></div>
+                </div>
+
+                <div class="api-section">
+                    <h2>获取相关知识点 (GET /api/knowledge/related/{node_id})</h2>
+                    <div class="form-group">
+                        <label>节点ID</label>
+                        <input type="text" id="relatedNodeId" placeholder="node_xxx">
+                    </div>
+                    <button class="btn" onclick="getRelatedNodes()">获取相关节点</button>
+                    <div id="relatedNodesResult" class="result" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 健康检查 -->
+        <div id="health" class="tab-content">
+            <div class="api-section">
+                <h2>健康检查 (GET /api/health)</h2>
+                <button class="btn" onclick="checkHealth()">检查健康状态</button>
+                <div id="healthResult" class="result" style="display:none;"></div>
+            </div>
+
+            <div class="api-section">
+                <h2>API信息 (GET /)</h2>
+                <button class="btn" onclick="getApiInfo()">获取API信息</button>
+                <div id="apiInfoResult" class="result" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000/api';
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function showResult(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = 'result ' + (isError ? 'error' : 'success');
+            element.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+        }
+
+        function showLoading(elementId) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.innerHTML = '<span class="loading"></span> 请求中...';
+        }
+
+        // 学生接口
+        async function createStudent() {
+            const resultId = 'createStudentResult';
+            showLoading(resultId);
+            
+            const data = {
+                student_id: document.getElementById('createStudentId').value,
+                name: document.getElementById('createStudentName').value,
+                email: document.getElementById('createStudentEmail').value || null,
+                class_name: document.getElementById('createStudentClass').value || null
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/students`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                showResult(resultId, result, !response.ok);
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+
+        async function getStudent() {
+            const resultId = 'getStudentResult';
+            showLoading(resultId);
+            
+            const studentId = document.getElementById('getStudentId').value;
+            
+            if (!studentId) {
+                showResult(resultId, { error: '学号不能为空' }, true);
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/students/${studentId}`);
+                const result = await response.json();
+                showResult(resultId, result, !response.ok);
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+
+        async function updateStudent() {
+            const resultId = 'updateStudentResult';
+            showLoading(resultId);
+            
+            const studentId = document.getElementById('updateStudentId').value;
+            
+            if (!studentId) {
+                showResult(resultId, { error: '学号不能为空' }, true);
+                return;
+            }
+            
+            const data = {};
+            
+            const name = document.getElementById('updateStudentName').value;
+            const email = document.getElementById('updateStudentEmail').value;
+            const className = document.getElementById('updateStudentClass').value;
+            const skill = document.getElementById('updateStudentSkill').value;
+            const chapter = document.getElementById('updateStudentChapter').value;
+            
+            if (name) data.name = name;
+            if (email) data.email = email;
+            if (className) data.class_name = className;
+            if (skill) data.skill_level = skill;
+            if (chapter) data.current_chapter = parseInt(chapter);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/students/${studentId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                showResult(resultId, result, !response.ok);
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+
+        async function deleteStudent() {
+            const resultId = 'deleteStudentResult';
+            showLoading(resultId);
+            
+            const studentId = document.getElementById('deleteStudentId').value;
+            
+            if (!studentId) {
+                showResult(resultId, { error: '学号不能为空' }, true);
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/students/${studentId}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+                showResult(resultId, result, !response.ok);
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+
+        // 问题接口
+        async function submitQuestion() {
+            const resultId = 'submitQuestionResult';
+            showLoading(resultId);
+            
+            const data = {
+                student_id: document.getElementById('questionStudentId').value,
+                question: document.getElementById('questionText').value,
+                session_id: document.getElementById('questionSessionId').value || undefined
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/question`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                showResult(resultId, result, !response.ok);
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+
+        async function submitStreamQuestion() {
+            const resultId = 'streamQuestionResult';
+            showLoading(resultId);
+            
+            const data = {
+                student_id: document.getElementById('streamStudentId').value,
+                question: document.getElementById('streamQuestionText').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/question/stream`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let result = '';
+                
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    result += decoder.decode(value, { stream: true });
+                }
+                
+                showResult(resultId, { stream_response: result });
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+
+        async function listQuestions() {
+            const resultId = 'listQuestionsResult';
+            showLoading(resultId);
+            
+            const studentId = document.getElementById('listQuestionsStudentId').value;
+            const keyword = document.getElementById('listQuestionsKeyword').value;
+            
+            let url = `${API_BASE_URL}/questions?student_id=${studentId}`;
+            if (keyword) url += `&keyword=${encodeURIComponent(keyword)}`;
+            
+            try {
+                const response = await fetch(url);
+                const result = await response.json();
+                showResult(resultId, result, !response.ok);
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+
+        async function deleteQuestion() {
+            const resultId = 'deleteQuestionResult';
+            showLoading(resultId);
+            
+            const questionId = document.getElementById('deleteQuestionId').value;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/questions/${questionId}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+                showResult(resultId, result, !response.ok);
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+
+        // 统计接口
+        async function getStudentStats() {
+            const resultId = 'studentStatsResult';
+            showLoading(resultId);
+            
+            const studentId = document.getElementById('statsStudentId').value;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/stats/student/${studentId}`);
+                const result = await response.json();
+                showResult(resultId, result, !response.ok);
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+
+        async function getGlobalStats() {
+            const resultId = 'globalStatsResult';
+            showLoading(resultId);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/stats/global`);
+                const result = await response.json();
+                showResult(resultId, result, !response.ok);
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+
+        async function getPopularQuestions() {
+            const resultId = 'popularQuestionsResult';
+            showLoading(resultId);
+            
+            const limit = document.getElementById('popularQuestionsLimit').value;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/stats/popular-questions?limit=${limit}`);
+                const result = await response.json();
+                showResult(resultId, result, !response.ok);
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+
+        async function getKnowledgePoints() {
+            const resultId = 'knowledgePointsResult';
+            showLoading(resultId);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/stats/knowledge-points`);
+                const result = await response.json();
+                showResult(resultId, result, !response.ok);
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+
+        // 知识图谱接口
+        async function getKnowledgeGraph() {
+            const resultId = 'knowledgeGraphResult';
+            showLoading(resultId);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/knowledge/graph`);
+                const result = await response.json();
+                showResult(resultId, result, !response.ok);
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+
+        async function searchKnowledge() {
+            const resultId = 'knowledgeSearchResult';
+            showLoading(resultId);
+            
+            const keyword = document.getElementById('knowledgeSearchKeyword').value;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/knowledge/search?keyword=${encodeURIComponent(keyword)}`);
+                const result = await response.json();
+                showResult(resultId, result, !response.ok);
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+
+        async function getKnowledgeNode() {
+            const resultId = 'knowledgeNodeResult';
+            showLoading(resultId);
+            
+            const nodeId = document.getElementById('knowledgeNodeId').value;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/knowledge/node/${nodeId}`);
+                const result = await response.json();
+                showResult(resultId, result, !response.ok);
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+
+        async function getRelatedNodes() {
+            const resultId = 'relatedNodesResult';
+            showLoading(resultId);
+            
+            const nodeId = document.getElementById('relatedNodeId').value;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/knowledge/related/${nodeId}`);
+                const result = await response.json();
+                showResult(resultId, result, !response.ok);
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+
+        // 健康检查
+        async function checkHealth() {
+            const resultId = 'healthResult';
+            showLoading(resultId);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                const result = await response.json();
+                showResult(resultId, result, !response.ok);
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+
+        async function getApiInfo() {
+            const resultId = 'apiInfoResult';
+            showLoading(resultId);
+            
+            try {
+                const response = await fetch('http://localhost:8000/');
+                const result = await response.json();
+                showResult(resultId, result, !response.ok);
+            } catch (error) {
+                showResult(resultId, { error: error.message }, true);
+            }
+        }
+    </script>
+</body>
+</html>
